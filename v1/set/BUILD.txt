@@ -1,0 +1,7 @@
+Windows側で実行:
+
+pip install pyinstaller sounddevice webrtcvad numpy
+
+pyinstaller --onefile --noconsole invisible_voice_memo.py
+
+※ faster-whisper 導入時はモデル同梱に注意

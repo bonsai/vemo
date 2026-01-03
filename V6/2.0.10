@@ -1,0 +1,16 @@
+Collecting webrtcvad
+  Downloading webrtcvad-2.0.10.tar.gz (66 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: webrtcvad
+  Building wheel for webrtcvad (pyproject.toml): started
+  Building wheel for webrtcvad (pyproject.toml): finished with status 'done'
+  Created wheel for webrtcvad: filename=webrtcvad-2.0.10-cp310-cp310-win_amd64.whl size=18431 sha256=11802eb473a1705c7a219de2411e395c72a394f3068e51091edb784853d6d450
+  Stored in directory: c:\users\dance\appdata\local\pip\cache\wheels\2a\2b\84\ac7bacfe8c68a87c1ee3dd3c66818a54c71599abf308e8eb35
+Successfully built webrtcvad
+Installing collected packages: webrtcvad
+Successfully installed webrtcvad-2.0.10

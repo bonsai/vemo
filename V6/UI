@@ -1,0 +1,106 @@
+Voice Memo V6 - Simplified UI Plan
+=====================================
+
+## UI Layout Requirements
+
+### REMOVE (Simplify):
+- Stop button
+- Exit button  
+- Second open button
+- Refresh button
+- Session log window
+
+### KEEP/MODIFY:
+
+#### 1. Top Status Area (Minimal)
+- Status indicator (listening/recording/processing)
+- Mic level bar
+- Auto-start only (no manual controls)
+
+#### 2. Middle Window - Recording Transaction Display
+```
+---------------------------------------
+| TIME    | WAV      | JSON   | SHOW  |
+|---------|----------|--------|-------|
+| 14:23:15| rec_001  | memo_1 | COPY  |
+| 14:25:42| rec_002  | memo_2 | COPY  |
+| 14:27:18| rec_003  | memo_3 | COPY  |
+| 14:29:05| rec_004  | memo_4 | COPY  |
+| 14:30:33| rec_005  | memo_5 | COPY  |
+---------------------------------------
+```
+
+#### Features:
+- Show ONLY last 5 transactions (newest at top)
+- Auto-update when new recording completes
+- COPY button copies transcription text to clipboard
+- No manual refresh needed
+
+#### 3. Bottom Controls (Minimal)
+- ERASE ALL button (clears all recordings/transcriptions)
+
+## Technical Implementation Plan
+
+### 1. Modify VoiceMemoApp class:
+- Remove control_frame buttons (stop, exit, second open)
+- Simplify status component (remove stats)
+- Remove log display component entirely
+
+### 2. Create SimpleTransactionViewer:
+- Replace UnifiedFileViewer
+- Fixed 5-row table with TIME|WAV|JSON|COPY columns
+- Auto-scroll to show newest at top
+- COPY button functionality for clipboard
+
+### 3. Update callbacks:
+- Auto-refresh transaction viewer on new recordings
+- Remove manual refresh logic
+- Focus on automatic operation only
+
+### 4. Clipboard Integration:
+- Add clipboard copy functionality
+- COPY button copies transcription text from JSON file
+
+### 5. Erase All Functionality:
+- Single button to clear all recordings and JSON files
+- Confirmation dialog before deletion
+
+## File Structure:
+```
+V6/
+├── vemo.py (main application)
+├── requirements.txt
+└── UI (this specification file)
+```
+
+## Window Layout:
+```
+┌─────────────────────────────────────┐
+│ Status: Listening    [====    ] 45% │ <- Status + Mic Level
+├─────────────────────────────────────┤
+│ TIME    │ WAV     │ JSON   │ COPY   │ <- Transaction Table
+│ 14:30:33│ rec_005 │ memo_5 │ [COPY] │   (5 rows max)
+│ 14:29:05│ rec_004 │ memo_4 │ [COPY] │   (newest first)
+│ 14:27:18│ rec_003 │ memo_3 │ [COPY] │
+│ 14:25:42│ rec_002 │ memo_2 │ [COPY] │
+│ 14:23:15│ rec_001 │ memo_1 │ [COPY] │
+├─────────────────────────────────────┤
+│                    [ERASE ALL]      │ <- Single control
+└─────────────────────────────────────┘
+```
+
+## Key Behaviors:
+1. Auto-start listening on launch
+2. Auto-add new transactions to top of table
+3. Auto-remove oldest when > 5 transactions
+4. COPY button reads JSON file and copies transcription to clipboard
+5. ERASE ALL removes all files and clears table
+6. No manual intervention needed for normal operation
+
+## Implementation Priority:
+1. Remove unwanted UI elements
+2. Create SimpleTransactionViewer class
+3. Add clipboard functionality
+4. Add erase all functionality
+5. Update auto-refresh logic
+6. Test simplified workflow

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Voice Memo Web V2</title>
+  <!-- 正しい最新CDN（UMD形式でXenovaグローバル変数提供） -->
+  <script src="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0-alpha.8/dist/transformers.umd.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f9fafb; }
+    .pulse { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 0.8; } 50% { opacity: 0.4; } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-lg mx-auto p-6 pt-12">
+    <h1 class="text-3xl font-bold text-center mb-10 text-gray-800">Voice Memo Web</h1>
+
+    <!-- ドット + ステータス -->
+    <div class="text-center my-16">
+      <div id="dot" class="inline-block w-40 h-40 bg-gray-400 rounded-full shadow-2xl transition-all duration-500"></div>
+      <p id="status" class="text-2xl font-medium mt-8 text-gray-700">モデル読み込み中...</p>
+    </div>
+
+    <!-- 言語切り替え -->
+    <div class="text-center mb-12">
+      <button id="langBtn" class="px-8 py-3 bg-indigo-600 text-white text-lg rounded-xl hover:bg-indigo-700 shadow-lg">
+        English
+      </button>
+    </div>
+
+    <!-- カードリスト -->
+    <h2 class="text-xl font-bold mb-6 text-gray-700">最近のメモ</h2>
+    <div id="cards" class="space-y-5"></div>
+
+    <p class="text-center text-gray-500 text-sm mt-16">
+      話しかけるだけで自動録音・文字起こし（完全オフライン）
+    </p>
+  </div>
+
+  <script>
+    const { pipeline, env } = Xenova; // 正しいグローバル参照
+    // キャッシュをブラウザに保存して2回目以降高速化
+    env.cacheDir = './cache';
+
+    let transcriber = null;
+    let isJapanese = true; // デフォルト日本語
+    let currentLang = 'ja';
+    let isRecording = false;
+    let audioChunks = [];
+    let mediaRecorder = null;
+    let analyser = null;
+
+    // ステータス更新関数
+    function setStatus(text) {
+      document.getElementById("status").textContent = text;
+    }
+
+    // ドット更新
+    function updateDot(state) {
+      const dot = document.getElementById("dot");
+      const colors = {
+        idle: "bg-gray-400",
+        loading: "bg-blue-500 pulse",
+        recording: "bg-red-500 pulse",
+        processing: "bg-orange-500 pulse"
+      };
+      dot.className = `inline-block w-40 h-40 ${colors[state] || colors.idle} rounded-full shadow-2xl transition-all duration-500`;
+    }
+
+    // モデル初期化
+    async function initModel() {
+      updateDot("loading");
+      setStatus("モデル読み込み中...（初回は少し時間かかります）");
+      try {
+        transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-small');
+        setStatus("待機中...（マイク許可をお願いします）");
+        updateDot("idle");
+        startMicrophone(); // モデル読み込み後にマイク開始
+      } catch (e) {
+        setStatus("エラー: " + e.message);
+        console.error(e);
+      }
+    }
+
+    // マイク開始
+    async function startMicrophone() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        const audioContext = new AudioContext();
+        const source = audioContext.createMediaStreamSource(stream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          if (audioChunks.length === 0) return;
+          const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+          audioChunks = [];
+
+          setStatus("文字起こし中...");
+          updateDot("processing");
+
+          try {
+            const arrayBuffer = await audioBlob.arrayBuffer();
+            const audioCtx = new AudioContext({ sampleRate: 16000 });
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+            const audioData = audioBuffer.getChannelData(0);
+
+            const result = await transcriber(audioData, {
+              language: currentLang === 'auto' ? null : currentLang,
+            });
+
+            const text = (result.text || "").trim() || "（無音）";
+            addCard(text);
+
+            setStatus("待機中...");
+            updateDot("idle");
+          } catch (e) {
+            setStatus("認識エラー");
+            console.error(e);
+            setTimeout(() => { setStatus("待機中..."); updateDot("idle"); }, 2000);
+          }
+        };
+
+        // VAD: 音声検知で自動録音開始・停止
+        function checkVolume() {
+          if (!analyser) return;
+          analyser.getByteFrequencyData(dataArray);
+          const volume = dataArray.reduce((a,b) => a + b) / dataArray.length;
+
+          if (volume > 22 && !isRecording) {
+            isRecording = true;
+            audioChunks = [];
+            mediaRecorder.start();
+            setStatus("録音中...");
+            updateDot("recording");
+          }
+
+          if (volume < 15 && isRecording) {
+            let silenceCount = 0;
+            const interval = setInterval(() => {
+              analyser.getByteFrequencyData(dataArray);
+              const v = dataArray.reduce((a,b) => a + b) / dataArray.length;
+              if (v > 18) silenceCount = 0;
+              else silenceCount++;
+              if (silenceCount > 15) { // 約1.5秒無音
+                clearInterval(interval);
+                mediaRecorder.stop();
+                isRecording = false;
+              }
+            }, 100);
+          }
+
+          requestAnimationFrame(checkVolume);
+        }
+        checkVolume();
+
+      } catch (e) {
+        setStatus("マイク許可が拒否されました");
+        console.error(e);
+      }
+    }
+
+    // カード追加
+    function addCard(text) {
+      const time = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const cards = document.getElementById("cards");
+      const card = document.createElement("div");
+      card.className = "bg-white p-6 rounded-2xl shadow-lg border border-gray-200";
+
+      const preview = text.length > 120 ? text.substring(0, 117) + "..." : text;
+
+      card.innerHTML = `
+        <div class="flex justify-between items-start">
+          <div class="flex-1">
+            <div class="text-sm text-gray-500 mb-2">${time}</div>
+            <div class="text-lg leading-relaxed">${preview}</div>
+          </div>
+          <button onclick="navigator.clipboard.writeText('${text.replace(/'/g, "\\'")}')"
+                  class="ml-6 px-5 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow">
+            Copy
+          </button>
+        </div>
+      `;
+
+      cards.insertBefore(card, cards.firstChild);
+      if (cards.children.length > 5) cards.removeChild(cards.lastChild);
+    }
+
+    // 言語切り替えボタン
+    document.getElementById("langBtn").onclick = () => {
+      isJapanese = !isJapanese;
+      document.getElementById("langBtn").textContent = isJapanese ? "English" : "日本語";
+      currentLang = isJapanese ? "ja" : "en";
+    };
+
+    // 起動
+    initModel();
+  </script>
+</body>
+</html>

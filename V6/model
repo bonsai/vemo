@@ -1,0 +1,79 @@
+Voice Memo V6 - Model & Language Selection Plan
+==============================================
+
+## New Features to Add:
+
+### 1. Model Switching (SWAP Button)
+- Allow user to switch between Whisper model sizes
+- Available models: tiny, base, small, medium, large
+- SWAP button in status bar to cycle through models
+- Show current model in status display
+- Reload model when changed
+
+### 2. Language Selection (Mother Tongue)
+- Dropdown/combobox for language selection
+- Support major languages for STT
+- Pass language parameter to Whisper model
+- Save language preference
+
+## UI Changes:
+
+### Status Bar Layout:
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Status: Listening [●] Mic:[====    ] Model:tiny [SWAP] Lang:EN │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Implementation:
+
+#### 1. Model Management:
+- Add model_sizes list: ['tiny', 'base', 'small', 'medium', 'large']
+- Add swap_model() method to cycle through models
+- Update load_model() to handle model switching
+- Show loading indicator during model swap
+
+#### 2. Language Support:
+- Add language codes dictionary
+- Common languages: EN, JA, ES, FR, DE, IT, PT, RU, ZH, KO
+- Add language parameter to transcription
+- Save preferences to config file
+
+#### 3. UI Components:
+- Add SWAP button next to model display
+- Add language combobox
+- Update status display to show current model and language
+- Add loading indicators
+
+## Technical Details:
+
+### Model Sizes & Performance:
+- tiny: ~39MB, fastest, lower accuracy
+- base: ~74MB, good balance
+- small: ~244MB, better accuracy
+- medium: ~769MB, high accuracy
+- large: ~1550MB, best accuracy
+
+### Language Codes:
+- en: English
+- ja: Japanese  
+- es: Spanish
+- fr: French
+- de: German
+- it: Italian
+- pt: Portuguese
+- ru: Russian
+- zh: Chinese
+- ko: Korean
+
+### Config File:
+- Save model and language preferences
+- Load on startup
+- JSON format in user directory
+
+## Implementation Steps:
+1. Add model switching logic to EnhancedVoiceEngine
+2. Add language selection to transcription
+3. Update SimpleStatusComponent with SWAP button and language selector
+4. Add configuration persistence
+5. Test model loading and language detection
