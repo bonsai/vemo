@@ -481,27 +481,56 @@
                 }
             }
 
+            _arrayBufferToBase64(buffer) {
+                return new Promise((resolve, reject) => {
+                    const blob = new Blob([buffer], {type: 'application/octet-binary'});
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        // The result is a data URL, extract the base64 part
+                        const base64String = event.target.result.split(',')[1];
+                        resolve(base64String);
+                    };
+                    reader.onerror = (error) => {
+                        reject(error);
+                    };
+                    reader.readAsDataURL(blob);
+                });
+            }
+
             async processAudioChunks() {
-                if (this.audioChunks.length === 0) return;
+                if (this.audioChunks.length === 0) {
+                    this.updateStatus('待機中...');
+                    this.volumeDot.className = 'volume-dot listening';
+                    return;
+                }
 
                 const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-                
-                // Convert to WAV format for processing
-                const arrayBuffer = await audioBlob.arrayBuffer();
-                const audioContext = new AudioContext({ sampleRate: 16000 });
-                const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-                
-                // Convert to Float32Array
-                const float32Array = audioBuffer.getChannelData(0);
-                
-                // Convert to base64 for transmission
-                const buffer = new ArrayBuffer(float32Array.length * 4);
-                const view = new Float32Array(buffer);
-                view.set(float32Array);
-                const base64Audio = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+                this.audioChunks = []; // Clear chunks immediately after blob creation
 
-                // Send to server for transcription
-                this.socket.emit('audio_data', { audio: base64Audio });
+                try {
+                    const arrayBuffer = await audioBlob.arrayBuffer();
+                    // Use a fresh audio context for each decoding
+                    const audioContext = new AudioContext({ sampleRate: 16000 });
+                    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                    
+                    const float32Array = audioBuffer.getChannelData(0);
+
+                    // Re-create buffer for base64 conversion
+                    const buffer = new ArrayBuffer(float32Array.length * 4);
+                    const view = new Float32Array(buffer);
+                    view.set(float32Array);
+
+                    const base64Audio = await this._arrayBufferToBase64(buffer);
+
+                    // Send to server for transcription
+                    this.socket.emit('audio_data', { audio: base64Audio });
+
+                } catch (error) {
+                    console.error('Error processing audio:', error);
+                    this.showToast('音声の処理に失敗しました。', 'error');
+                    this.updateStatus('待機中...');
+                    this.volumeDot.className = 'volume-dot listening';
+                }
             }
 
             handleTranscriptionResult(data) {

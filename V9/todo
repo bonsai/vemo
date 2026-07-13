@@ -1,0 +1,80 @@
+接続中のログをステータスに合わせて表示する (Display connection logs according to status)
+ログエリアには、以下を絵文字を使ってログとして表示する (with time delay)
+
+　３ステータス
+　１モデル読み込み
+　２接続状況
+　４時間の関係も
+
+
+
+
+
+
+
+
+
+
+
+V9の開発を始めます
+まずは以下の構造でお願いします
+V9に移動して
+
+
+tree構造
+run.py　server
+app.py　本体
+vemo.html　UI　templフォルダ廃止
+
+
+
+data データ保存　位置はOK
+
+ひとつずつ
+wavは発話のみ　前後はカットする
+json　はメタデータ　ｔｘｔ wav　model　timesatmpなどなど含む
+
+ひとつだけ
+txt　
+　はSTT内容だけ記載　
+　あたらいいのが上に来る
+　改行２行
+
+
+add
+時間を表示する
+
+アイドルタイム
+録音タイム
+EST処理予想タイム
+
+
+
+
+スマホ最適UI
+ボタンは散らかさない
+
+
+
+
+share
+renamed to ui.html
+
+
+debug
+hide this log
+
+🌐 Voice Memo V8 - Web版を起動中...
+==================================================
+C:\Users\dance\AppData\Local\Programs\Python\Python310\lib\site-packages\webrtcvad.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+✅ すべての依存関係が確認できました
+
+
+
+
+ 1. `vemo/V9` のクリーンアップ:
+       * debug_log_v2.md、image.png、todo、todo1 を削除。
+       * index.html を削除。
+
+never removal

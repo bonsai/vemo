@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vemo V9 - Web版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-display {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .time-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #555;
+            min-width: 120px; /* Ensure consistent width */
+        }
+        .time-display span {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+
+        .volume-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 120px;
+            margin: 30px 0;
+        }
+
+        .volume-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #6c757d;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(108, 117, 125, 0.3);
+        }
+
+        .volume-dot.listening {
+            background: #28a745;
+            box-shadow: 0 0 30px rgba(40, 167, 69, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .volume-dot.recording {
+            background: #dc3545;
+            box-shadow: 0 0 30px rgba(220, 53, 69, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        .volume-dot.processing {
+            background: #ffc107;
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .transactions-section {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .transaction-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .transaction-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .transaction-time {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .transaction-text {
+            color: #495057;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+        }
+
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .connection-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .no-transactions {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .log-section {
+            margin-top: 30px;
+        }
+        
+        #logArea {
+            height: 100px;
+            background-color: #f1f3f5;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-y: scroll;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #343a40;
+            border: 1px solid #dee2e6;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .control-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">接続中...</div>
+    
+    <div class="app-container">
+        <div class="header">
+            <h1 class="title">🎙️ Vemo V9</h1>
+            <p class="subtitle">Web版 音声メモアプリ</p>
+        </div>
+
+        <div class="control-bar">
+            <button class="btn btn-danger" id="clearAllBtn">🗑️ すべて削除</button>
+            <button class="btn btn-secondary" id="langBtn">🌐 日本語</button>
+            <div class="status-display" id="statusDisplay">待機中...</div>
+            <button class="btn btn-primary" id="swapBtn">🔄 SWAP</button>
+            <div class="status-display">Model: <span id="modelDisplay">large-v2</span></div>
+            <div class="time-display">
+                アイドルタイム: <span id="idleTime">00:00:00</span>
+            </div>
+            <div class="time-display">
+                録音タイム: <span id="recordingTime">00:00:00</span>
+            </div>
+            <div class="time-display">
+                STT処理予想タイム: <span id="sttProcessingTime">00:00:00</span>
+            </div>
+        </div>
+
+        <div class="volume-container">
+            <div class="volume-dot" id="volumeDot"></div>
+        </div>
+
+        <div class="log-section">
+            <h2 class="section-title">📜 System Log</h2>
+            <div id="logArea"></div>
+        </div>
+
+        <div class="transactions-section">
+            <h2 class="section-title">📝 最近の文字起こし</h2>
+            <div id="transactionsList">
+                <div class="no-transactions">まだ文字起こしがありません</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        class VoiceMemoApp {
+            constructor() {
+                this.socket = io();
+                this.mediaRecorder = null;
+                this.audioChunks = [];
+                this.isRecording = false;
+                this.currentLanguage = 'ja';
+                this.currentModel = 'large-v2';
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.setupSocketListeners();
+                this.requestMicrophonePermission();
+                this.loadTransactions();
+            }
+
+            initializeElements() {
+                this.statusDisplay = document.getElementById('statusDisplay');
+                this.volumeDot = document.getElementById('volumeDot');
+                this.transactionsList = document.getElementById('transactionsList');
+                this.connectionStatus = document.getElementById('connectionStatus');
+                this.modelDisplay = document.getElementById('modelDisplay');
+                this.langBtn = document.getElementById('langBtn');
+                this.swapBtn = document.getElementById('swapBtn');
+                this.clearAllBtn = document.getElementById('clearAllBtn');
+                this.toast = document.getElementById('toast');
+                this.idleTimeSpan = document.getElementById('idleTime');
+                this.recordingTimeSpan = document.getElementById('recordingTime');
+                this.sttProcessingTimeSpan = document.getElementById('sttProcessingTime');
+                this.logArea = document.getElementById('logArea');
+
+                // Start updating times periodically
+                setInterval(() => this.updateTimeDisplays(), 1000);
+            }
+
+            setupEventListeners() {
+                this.langBtn.addEventListener('click', () => this.toggleLanguage());
+                this.swapBtn.addEventListener('click', () => this.swapModel());
+                this.clearAllBtn.addEventListener('click', () => this.clearAll());
+            }
+
+            setupSocketListeners() {
+                this.socket.on('connect', () => {
+                    this.updateConnectionStatus(true);
+                    this.addLog('✅ Connected to server.');
+                });
+
+                this.socket.on('disconnect', () => {
+                    this.updateConnectionStatus(false);
+                    this.addLog('❌ Disconnected from server.');
+                });
+
+                this.socket.on('model_loading', (data) => {
+                    this.updateStatus(data.message);
+                    this.addLog('🤖 Model loading...');
+                });
+
+                this.socket.on('transcription_result', (data) => {
+                    this.handleTranscriptionResult(data);
+                });
+
+                this.socket.on('error', (data) => {
+                    this.showToast('エラー: ' + data.message, 'error');
+                    this.addLog(`🐞 Error: ${data.message}`);
+                });
+            }
+            
+            addLog(message) {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = `[${timestamp}] ${message}`;
+                this.logArea.appendChild(logEntry);
+                this.logArea.scrollTop = this.logArea.scrollHeight; // Auto-scroll
+            }
+
+            async requestMicrophonePermission() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            sampleRate: 16000,
+                            channelCount: 1,
+                            echoCancellation: true,
+                            noiseSuppression: true
+                        } 
+                    });
+                    
+                    this.setupAudioRecording(stream);
+                    this.updateStatus('マイクが準備できました');
+                    this.volumeDot.classList.add('listening');
+                    this.addLog('🎤 Microphone ready.');
+                } catch (error) {
+                    this.updateStatus('マイクへのアクセスが拒否されました');
+                    this.showToast('マイクの許可が必要です', 'error');
+                    this.addLog('🚫 Microphone access denied.');
+                }
+            }
+
+            setupAudioRecording(stream) {
+                this.mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: 'audio/webm;codecs=opus'
+                });
+
+                this.mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        this.audioChunks.push(event.data);
+                    }
+                };
+
+                this.mediaRecorder.onstop = () => {
+                    this.processAudioChunks();
+                };
+
+                // Voice Activity Detection simulation
+                this.setupVoiceDetection(stream);
+            }
+
+            setupVoiceDetection(stream) {
+                const audioContext = new AudioContext({ sampleRate: 16000 });
+                const source = audioContext.createMediaStreamSource(stream);
+                const analyser = audioContext.createAnalyser();
+                
+                analyser.fftSize = 256;
+                source.connect(analyser);
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                let silenceCount = 0;
+                let isCurrentlyRecording = false;
+
+                const checkAudioLevel = () => {
+                    analyser.getByteFrequencyData(dataArray);
+                    const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+                    
+                    // Update volume dot size
+                    const size = Math.max(40, Math.min(80, 40 + average / 3));
+                    this.volumeDot.style.width = size + 'px';
+                    this.volumeDot.style.height = size + 'px';
+
+                    // Voice activity detection
+                    if (average > 30) { // Threshold for voice detection
+                        if (!isCurrentlyRecording) {
+                            this.startRecording();
+                            isCurrentlyRecording = true;
+                        }
+                        silenceCount = 0;
+                    } else {
+                        if (isCurrentlyRecording) {
+                            silenceCount++;
+                            if (silenceCount > 30) { // ~1 second of silence
+                                this.stopRecording();
+                                isCurrentlyRecording = false;
+                                silenceCount = 0;
+                            }
+                        }
+                    }
+
+                    requestAnimationFrame(checkAudioLevel);
+                };
+
+                checkAudioLevel();
+            }
+
+            startRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state === 'inactive') {
+                    this.audioChunks = [];
+                    this.mediaRecorder.start();
+                    this.updateStatus('録音中...');
+                    this.volumeDot.className = 'volume-dot recording';
+                    this.addLog('🔴 Recording started...');
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
+                    this.mediaRecorder.stop();
+                    this.updateStatus('処理中...');
+                    this.volumeDot.className = 'volume-dot processing';
+                    this.addLog('🔵 Processing audio...');
+                }
+            }
+
+            _arrayBufferToBase64(buffer) {
+                return new Promise((resolve, reject) => {
+                    const blob = new Blob([buffer], {type: 'application/octet-binary'});
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        // The result is a data URL, extract the base64 part
+                        const base64String = event.target.result.split(',')[1];
+                        resolve(base64String);
+                    };
+                    reader.onerror = (error) => {
+                        reject(error);
+                    };
+                    reader.readAsDataURL(blob);
+                });
+            }
+
+            async processAudioChunks() {
+                if (this.audioChunks.length === 0) {
+                    this.updateStatus('待機中...');
+                    this.volumeDot.className = 'volume-dot listening';
+                    return;
+                }
+
+                const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+                this.audioChunks = []; // Clear chunks immediately after blob creation
+
+                try {
+                    const arrayBuffer = await audioBlob.arrayBuffer();
+                    // Use a fresh audio context for each decoding
+                    const audioContext = new AudioContext({ sampleRate: 16000 });
+                    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                    
+                    const float32Array = audioBuffer.getChannelData(0);
+
+                    // Re-create buffer for base64 conversion
+                    const buffer = new ArrayBuffer(float32Array.length * 4);
+                    const view = new Float32Array(buffer);
+                    view.set(float32Array);
+
+                    const base64Audio = await this._arrayBufferToBase64(buffer);
+
+                    // Send to server for transcription
+                    this.socket.emit('audio_data', { audio: base64Audio });
+
+                } catch (error) {
+                    console.error('Error processing audio:', error);
+                    this.showToast('音声の処理に失敗しました。', 'error');
+                    this.updateStatus('待機中...');
+                    this.volumeDot.className = 'volume-dot listening';
+                }
+            }
+
+            handleTranscriptionResult(data) {
+                this.updateStatus('待機中...');
+                this.volumeDot.className = 'volume-dot listening';
+                
+                // 有効な文字起こし結果のみカードに追加
+                if (data.text && data.text.trim() && 
+                    data.text !== '（無音または認識できませんでした）' &&
+                    !data.text.startsWith('[Model') &&
+                    !data.text.startsWith('[Error')) {
+                    this.addTransactionCard(data);
+                    this.showToast('文字起こし完了！');
+                    this.addLog('✍️ Transcription complete.');
+                }
+            }
+
+            addTransactionCard(data) {
+                // Remove "no transactions" message
+                const noTransactions = this.transactionsList.querySelector('.no-transactions');
+                if (noTransactions) {
+                    noTransactions.remove();
+                }
+
+                const card = document.createElement('div');
+                card.className = 'transaction-card';
+                card.innerHTML = `
+                    <div class="transaction-header">
+                        <div class="transaction-time">${data.time}</div>
+                        <button class="btn btn-primary copy-btn" onclick="app.copyToClipboard('${data.text}')">
+                            📋 コピー
+                        </button>
+                    </div>
+                    <div class="transaction-text">${data.text}</div>
+                `;
+
+                this.transactionsList.insertBefore(card, this.transactionsList.firstChild);
+
+                // Keep only 5 most recent
+                const cards = this.transactionsList.querySelectorAll('.transaction-card');
+                if (cards.length > 5) {
+                    cards[cards.length - 1].remove();
+                }
+            }
+
+            async loadTransactions() {
+                try {
+                    const response = await fetch('/api/transactions');
+                    const transactions = await response.json();
+                    
+                    this.transactionsList.innerHTML = '';
+                    
+                    if (transactions.length === 0) {
+                        this.transactionsList.innerHTML = '<div class="no-transactions">まだ文字起こしがありません</div>';
+                    } else {
+                        transactions.forEach(transaction => {
+                            this.addTransactionCard({
+                                time: transaction.time,
+                                text: transaction.text
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('Failed to load transactions:', error);
+                }
+            }
+
+            async updateTimeDisplays() {
+                try {
+                    const response = await fetch('/api/status_times');
+                    const times = await response.json();
+                    this.idleTimeSpan.textContent = this.formatTime(times.idle_time);
+                    this.recordingTimeSpan.textContent = this.formatTime(times.recording_time);
+                    this.sttProcessingTimeSpan.textContent = this.formatTime(times.stt_processing_time);
+                } catch (error) {
+                    console.error('Failed to fetch status times:', error);
+                }
+            }
+
+            formatTime(seconds) {
+                const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+                const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+                const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+                return `${h}:${m}:${s}`;
+            }
+
+            async toggleLanguage() {
+                this.currentLanguage = this.currentLanguage === 'ja' ? 'en' : 'ja';
+                
+                try {
+                    await fetch('/api/set_language', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language: this.currentLanguage })
+                    });
+                    
+                    this.langBtn.textContent = this.currentLanguage === 'ja' ? '🌐 日本語' : '🌐 English';
+                    this.showToast(`言語を${this.currentLanguage === 'ja' ? '日本語' : '英語'}に変更しました`);
+                } catch (error) {
+                    this.showToast('言語変更に失敗しました', 'error');
+                }
+            }
+
+            async swapModel() {
+                // large-v2固定のため何もしない
+                this.showToast('Large-v2モデル固定です（最高品質）');
+            }
+
+            async clearAll() {
+                if (confirm('すべての録音と文字起こしを削除しますか？')) {
+                    try {
+                        const response = await fetch('/api/clear_all', { method: 'POST' });
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            this.transactionsList.innerHTML = '<div class="no-transactions">まだ文字起こしがありません</div>';
+                            this.showToast('すべて削除しました');
+                            this.addLog('🗑️ All recordings cleared.');
+                        } else {
+                            this.showToast('削除に失敗しました', 'error');
+                        }
+                    } catch (error) {
+                        this.showToast('削除に失敗しました', 'error');
+                    }
+                }
+            }
+
+            copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    this.showToast('クリップボードにコピーしました');
+                }).catch(() => {
+                    this.showToast('コピーに失敗しました', 'error');
+                });
+            }
+
+            updateStatus(status) {
+                this.statusDisplay.textContent = status;
+            }
+
+            updateConnectionStatus(connected) {
+                this.connectionStatus.textContent = connected ? '🟢 接続済み' : '🔴 切断';
+                this.connectionStatus.className = `connection-status ${connected ? 'connected' : 'disconnected'}`;
+            }
+
+            showToast(message, type = 'success') {
+                this.toast.textContent = message;
+                this.toast.style.background = type === 'error' ? '#dc3545' : '#28a745';
+                this.toast.classList.add('show');
+                
+                setTimeout(() => {
+                    this.toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize app when page loads
+        const app = new VoiceMemoApp();
+    </script>
+</body>
+</html>

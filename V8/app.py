@@ -15,6 +15,15 @@ from faster_whisper import WhisperModel
 import wave
 import io
 import threading
+import warnings
+
+# Suppress the specific UserWarning from pkg_resources
+warnings.filterwarnings(
+    "ignore",
+    message="pkg_resources is deprecated as an API",
+    category=UserWarning,
+    module="webrtcvad"
+)
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'voice_memo_secret'
